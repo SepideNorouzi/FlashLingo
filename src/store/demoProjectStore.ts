@@ -1,45 +1,38 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { mockProjects } from "../data/mockProjects";
 import { type Project } from "../types/project";
 
 interface ProjectStore {
   projects: Project[];
 
-  setProjects: (projects: Project[]) => void;
-
   addProject: (project: Project) => void;
-
-  updateProject: (id: string, changes: Partial<Project>) => void;
 
   deleteProject: (id: string) => void;
 
   resetProjects: () => void;
 }
 
-export const useProjectStore = create<ProjectStore>((set) => ({
-  projects: structuredClone(mockProjects),
+export const useProjectStore = create<ProjectStore>()(
+  persist(
+    (set) => ({
+      projects: mockProjects.map((project) => ({ ...project })),
 
-  setProjects: (projects) => set({ projects }),
+      addProject: (project) =>
+        set((state) => ({
+          projects: [...state.projects, project],
+        })),
 
-  addProject: (project) =>
-    set((state) => ({
-      projects: [...state.projects, project],
-    })),
+      deleteProject: (id) =>
+        set((state) => ({
+          projects: state.projects.filter((project) => project.id !== id),
+        })),
 
-  updateProject: (id, changes) =>
-    set((state) => ({
-      projects: state.projects.map((project) =>
-        project.id === id ? { ...project, ...changes } : project,
-      ),
-    })),
-
-  deleteProject: (id) =>
-    set((state) => ({
-      projects: state.projects.filter((project) => project.id !== id),
-    })),
-
-  resetProjects: () =>
-    set({
-      projects: structuredClone(mockProjects),
+      resetProjects: () =>
+        set({
+          projects: mockProjects.map((project) => ({ ...project })),
+        }),
     }),
-}));
+    { name: "flashlingo:demo-projects" },
+  ),
+);

@@ -2,7 +2,8 @@ import { cardRepository } from "../repository/cardRepository";
 import type { FlashcardFilters } from "../types/cardFilter";
 
 export function useFlashcards(filters: FlashcardFilters = {}) {
-  const { data: cards, isLoading } = cardRepository.useCards(filters);
+  const { data: cards, isLoading, isError, error } =
+    cardRepository.useCards(filters);
 
   const totalCards = cards.length;
   const mistakeCards = cards.filter((card) => card.mistake).length;
@@ -10,5 +11,13 @@ export function useFlashcards(filters: FlashcardFilters = {}) {
     (card) => !card.learned || card.mistake,
   ).length;
 
-  return { cards, totalCards, mistakeCards, reviewCards, isLoading };
+  return {
+    cards,
+    totalCards,
+    mistakeCards,
+    reviewCards,
+    isLoading,
+    isError,
+    error,
+  };
 }

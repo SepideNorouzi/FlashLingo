@@ -1,9 +1,9 @@
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface NavButtonProps {
   icon: ReactNode;
   label: string;
-  onClick?: () => void;
+  onClick: () => void;
 }
 
 function NavButton({ icon, label, onClick }: NavButtonProps) {
@@ -11,50 +11,12 @@ function NavButton({ icon, label, onClick }: NavButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="
-        group
-        flex
-        w-full
-        items-center
-        gap-4
-        rounded-2xl
-        border
-        px-5
-        py-4
-        transition-all
-        duration-300
-        hover:-translate-y-1
-        hover:shadow-lg
-        active:scale-[0.98]
-      "
-      style={{
-        background:
-          "linear-gradient(135deg,var(--surface),var(--surface-soft))",
-        borderColor: "var(--border)",
-      }}
+      className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-light)] transition-all duration-200 hover:bg-[var(--surface)] hover:text-[var(--primary)] hover:shadow-[0_6px_18px_var(--panel-shadow)] active:scale-[0.98]"
     >
-      <span
-        className="
-          text-xl
-          transition-transform
-          duration-300
-          group-hover:scale-110
-        "
-        style={{
-          color: "var(--primary)",
-        }}
-      >
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)] transition-colors">
         {icon}
       </span>
-
-      <span
-        className="font-medium"
-        style={{
-          color: "var(--text)",
-        }}
-      >
-        {label}
-      </span>
+      <span>{label}</span>
     </button>
   );
 }

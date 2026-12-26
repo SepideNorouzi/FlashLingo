@@ -1,7 +1,10 @@
-import { BookOpen, Plus, Search, Settings } from "lucide-react";
+import { Plus, Search, Settings } from "lucide-react";
+import { Link } from "react-router";
 import NavButton from "./NavButton";
 import type { ModalType } from "../../store/uiStore";
 import SidebarModeCard from "./SidebarModeCard";
+import LogoMark from "./LogoMark";
+import ThemeToggle from "./ThemeToggle";
 
 interface SidebarProps {
   onOpenModal: (modal: ModalType) => void;
@@ -10,108 +13,47 @@ interface SidebarProps {
 function Sidebar({ onOpenModal }: SidebarProps) {
   const menuItems = [
     {
-      label: "Add Flashcard",
-      icon: <Plus size={22} />,
+      label: "Add flashcard",
+      icon: <Plus size={17} />,
       action: () => onOpenModal("add-card"),
     },
     {
-      label: "Search",
-      icon: <Search size={22} />,
+      label: "Search library",
+      icon: <Search size={17} />,
       action: () => onOpenModal("search"),
     },
     {
       label: "Settings",
-      icon: <Settings size={22} />,
+      icon: <Settings size={17} />,
       action: () => onOpenModal("settings"),
     },
   ];
 
   return (
-<aside
-  className="
-    hidden
-    md:flex
-    h-full
-    w-72
-    flex-col
-    justify-between
-    border-l
-    p-8
-  "
-  style={{
-    background: "linear-gradient(180deg,var(--surface),var(--surface-soft))",
-    borderColor: "var(--border)",
-  }}
->
-      {/* Top */}
+    <aside className="sidebar-surface hidden h-full w-60 flex-col justify-between border-r p-5 backdrop-blur-xl md:flex">
       <div>
-        {/* Logo */}
-        <div className="mb-12">
-          <div className="flex items-center gap-3">
-            <div
-        className="
-          relative
-          rounded-2xl
-          p-3.5
-          transition-all
-          duration-300
-          group-hover:-translate-y-1
-          group-hover:rotate-[-4deg]
-        "
-        style={{
-          background: "var(--button-gradient)",
-          boxShadow:
-            "0 0 28px rgba(124,58,237,.28), 0 0 55px rgba(225,29,120,.18)",
-        }}
-      >
-        <BookOpen
-          size={26}
-          color="white"
-          strokeWidth={2.3}
-        />
-      </div>
-
-            <div>
-              <h1
-                className="text-2xl font-bold"
-                style={{ color: "var(--text)" }}
-              >
-                FlashLingo
-              </h1>
-
-              <p className="text-sm" style={{ color: "var(--text-light)" }}>
-                One card at a time
-              </p>
-            </div>
+        <Link to="/dashboard" className="group flex items-center gap-3 rounded-2xl p-1">
+          <LogoMark className="h-10 w-10 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105" />
+          <div>
+            <h1 className="text-[17px] font-semibold tracking-tight text-[var(--text)]">FlashLingo</h1>
+            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-light)]">Learn beautifully</p>
           </div>
-        </div>
+        </Link>
 
-        <p
-          className="mb-3 text-xs font-semibold uppercase tracking-widest"
-          style={{
-            color: "var(--text-light)",
-          }}
-        >
-          Menu
+        <p className="mb-2 mt-10 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-light)]">
+          Workspace
         </p>
-
-        {/* Navigation */}
-
-        <nav className="space-y-3">
+        <nav className="space-y-1.5">
           {menuItems.map((item) => (
-            <NavButton
-              key={item.label}
-              icon={item.icon}
-              label={item.label}
-              onClick={item.action}
-            />
+            <NavButton key={item.label} icon={item.icon} label={item.label} onClick={item.action} />
           ))}
         </nav>
       </div>
 
-      {/* Footer */}
-
-      <SidebarModeCard />
+      <div className="space-y-3">
+        <ThemeToggle />
+        <SidebarModeCard />
+      </div>
     </aside>
   );
 }

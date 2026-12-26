@@ -1,7 +1,95 @@
 @import "tailwindcss";
 
+html {
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
 body {
-  font-family: "SN Pro", sans-serif;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  font-family: "SN Pro", Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 82% 4%, var(--shell-glow-1), transparent 25rem),
+    radial-gradient(circle at 30% 90%, var(--shell-glow-2), transparent 28rem),
+    var(--bg);
+}
+
+.premium-panel {
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  background: var(--panel-bg);
+  box-shadow:
+    0 16px 45px var(--panel-shadow),
+    inset 0 1px 0 var(--panel-inset);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+a.premium-panel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(196, 181, 253, 0.9);
+  box-shadow:
+    0 20px 50px var(--panel-hover-shadow),
+    inset 0 1px 0 var(--panel-inset);
+}
+
+.sidebar-surface {
+  border-color: var(--sidebar-border);
+  background: var(--sidebar-bg);
+  box-shadow: 10px 0 40px var(--panel-shadow);
+}
+
+input,
+textarea,
+select {
+  color-scheme: inherit;
+}
+
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Projects scrollbar */
@@ -69,4 +157,10 @@ body {
   border-color: var(--primary);
 
   box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-bottom {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
 }

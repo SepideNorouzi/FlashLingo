@@ -1,4 +1,3 @@
-import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { requireSupabase, supabase } from "../lib/supabase";
 
 export const authService = {
@@ -40,35 +39,5 @@ export const authService = {
     const { error } = await db.auth.signOut();
 
     if (error) throw error;
-  },
-
-  async getSession() {
-    const db = requireSupabase();
-
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    return data.session;
-  },
-
-  async getUser() {
-    const db = requireSupabase();
-
-    const { data, error } = await db.auth.getUser();
-
-    if (error) throw error;
-
-    return data.user;
-  },
-
-  onAuthStateChange(
-    callback: (event: AuthChangeEvent, session: Session | null) => void,
-  ) {
-    if (!supabase) {
-      throw new Error("Authentication isn't available in this deployment.");
-    }
-
-    return supabase.auth.onAuthStateChange(callback);
   },
 };

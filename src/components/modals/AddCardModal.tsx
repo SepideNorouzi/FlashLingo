@@ -3,6 +3,8 @@ import type { ModalProps } from "../../types/modal";
 import { useState } from "react";
 import { useProjects } from "../../hooks/useProjects";
 import { cardRepository } from "../../repository/cardRepository";
+import { toast } from "sonner";
+import { useAnalyticsStore } from "../../store/analyticsStore";
 
 function AddCardModal(props: ModalProps) {
   const [word, setWord] = useState("");
@@ -10,9 +12,16 @@ function AddCardModal(props: ModalProps) {
   const [meaning, setMeaning] = useState("");
   const [projectId, setProjectId] = useState("");
 
-  const { projects } = useProjects();
+  const { projects, isLoading, isError } = useProjects();
 
   const createCard = cardRepository.useCreateCard();
+
+  const resetForm = () => {
+    setWord("");
+    setPronunciation("");
+    setMeaning("");
+    setProjectId("");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,17 +30,21 @@ function AddCardModal(props: ModalProps) {
 
     createCard.mutate(
       {
-        word,
-        pronunciation,
-        meaning,
+        word: word.trim(),
+        pronunciation: pronunciation.trim(),
+        meaning: meaning.trim(),
         projectId,
         learned: false,
         mistake: false,
       },
       {
         onSuccess: () => {
+          useAnalyticsStore.getState().recordCardAdded();
+          resetForm();
+          toast.success("Flashcard added.");
           props.onClose();
         },
+        onError: () => toast.error("We couldn't add that flashcard."),
       },
     );
   };
@@ -41,11 +54,16 @@ function AddCardModal(props: ModalProps) {
         {/* Project */}
 
         <div className="space-y-2">
-          <label className="input-label" style={{ color: "var(--text)" }}>
+          <label
+            htmlFor="card-project"
+            className="input-label"
+            style={{ color: "var(--text)" }}
+          >
             Project
           </label>
 
           <select
+            id="card-project"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
             className="
@@ -64,7 +82,13 @@ function AddCardModal(props: ModalProps) {
               borderColor: "var(--border)",
             }}
           >
-            <option value="">Choose a project...</option>
+            <option value="">
+              {isLoading
+                ? "Loading projects..."
+                : projects.length
+                  ? "Choose a project..."
+                  : "Create a project first"}
+            </option>
 
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
@@ -72,14 +96,22 @@ function AddCardModal(props: ModalProps) {
               </option>
             ))}
           </select>
+          {isError && (
+            <p role="alert" className="text-sm text-red-600">
+              Projects couldn't be loaded. Please try again.
+            </p>
+          )}
         </div>
 
         {/* Word */}
 
         <div>
-          <label className="input-label">Word</label>
+          <label htmlFor="card-word" className="input-label">
+            Word
+          </label>
 
           <input
+            id="card-word"
             value={word}
             onChange={(e) => setWord(e.target.value)}
             placeholder="es. buongiorno"
@@ -90,9 +122,12 @@ function AddCardModal(props: ModalProps) {
         {/* Pronunciation */}
 
         <div>
-          <label className="input-label">Pronunciation</label>
+          <label htmlFor="card-pronunciation" className="input-label">
+            Pronunciation
+          </label>
 
           <input
+            id="card-pronunciation"
             value={pronunciation}
             onChange={(e) => setPronunciation(e.target.value)}
             placeholder="Optional"
@@ -103,9 +138,12 @@ function AddCardModal(props: ModalProps) {
         {/* Meaning */}
 
         <div>
-          <label className="input-label">Meaning</label>
+          <label htmlFor="card-meaning" className="input-label">
+            Meaning
+          </label>
 
           <textarea
+            id="card-meaning"
             rows={2}
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
@@ -117,12 +155,27 @@ function AddCardModal(props: ModalProps) {
         {/* Buttons */}
 
         <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={props.onClose}>
+          <button
+            type="button"
+            onClick={() => {
+              resetForm();
+              props.onClose();
+            }}
+            className="rounded-xl px-4 py-2.5 font-medium text-[var(--text-light)] transition hover:bg-[var(--surface-soft)]"
+          >
             Cancel
           </button>
 
           <button
             type="submit"
+            disabled={
+              createCard.isPending ||
+              !word.trim() ||
+              !meaning.trim() ||
+              !projectId ||
+              isLoading ||
+              isError
+            }
             className="
           rounded-xl
           px-6
@@ -134,12 +187,14 @@ function AddCardModal(props: ModalProps) {
           hover:-translate-y-0.5
           hover:shadow-lg
           active:scale-95
+          disabled:cursor-not-allowed
+          disabled:opacity-50
         "
             style={{
               background: "var(--button-gradient)",
             }}
           >
-            Add Card 🌸
+            {createCard.isPending ? "Adding..." : "Add Card 🌸"}
           </button>
         </div>
       </form>

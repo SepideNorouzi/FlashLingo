@@ -3,7 +3,9 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, signupSchema } from "../schemas/authSchema";
 import { useAuth } from "../hooks/useAuth";
-import Loading from "../components/Loading";
+import { hasSupabase } from "../lib/supabase";
+import { useNavigate } from "react-router";
+import { useModeStore } from "../store/modeStore";
 
 import styles from "../styles/AuthLayout.module.css";
 
@@ -18,6 +20,8 @@ function Auth() {
   const [authError, setAuthError] = useState("");
   const [authInfo, setAuthInfo] = useState("");
   const { login, signup, loading } = useAuth();
+  const navigate = useNavigate();
+  const setMode = useModeStore((state) => state.setMode);
 
   const {
     register,
@@ -35,7 +39,13 @@ function Auth() {
       if (isLogin) {
         await login(data.email, data.password);
       } else {
-        await signup(data.username!, data.email, data.password);
+        const result = await signup(data.username!, data.email, data.password);
+        if (result.requiresEmailConfirmation) {
+          setAuthInfo(
+            "Account created. Check your email to confirm it, then sign in.",
+          );
+          setIsLogin(true);
+        }
       }
       reset();
     } catch (error: unknown) {
@@ -47,13 +57,9 @@ function Auth() {
     }
   }
 
-  if (loading) {
-    return <Loading />;
-  }
-
   return (
     <main
-      className={`${styles.page} min-h-screen flex items-center justify-center px-6 py-10`}
+      className={`${styles.page} flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-10`}
       style={{
         background: "var(--bg)",
       }}
@@ -70,7 +76,7 @@ function Auth() {
 
       <span className={`${styles.sparkle} ${styles.sparkle6}`}>🌸</span>
       <div
-        className="w-full max-w-xl rounded-3xl border p-10"
+        className="relative z-10 w-full max-w-xl rounded-3xl border p-6 sm:p-10"
         style={{
           background: "var(--surface-gradient)",
           borderColor: "var(--border)",
@@ -111,8 +117,27 @@ function Auth() {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className={`${styles.actions} mt-10 space-y-5`}
+          className="mt-10 space-y-5"
+          noValidate
         >
+          {!hasSupabase && (
+            <div
+              role="status"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-4 text-sm text-[var(--text-light)]"
+            >
+              <p>Account sign-in is not configured for this deployment.</p>
+              <button
+                type="button"
+                className="mt-3 font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
+                onClick={() => {
+                  setMode("demo");
+                  navigate("/dashboard");
+                }}
+              >
+                Continue in demo mode
+              </button>
+            </div>
+          )}
           <div
             className={`
     overflow-hidden
@@ -124,6 +149,7 @@ function Auth() {
             {!isLogin && (
               <div className="pb-5">
                 <label
+                  htmlFor="username"
                   className="mb-2 block text-sm font-medium"
                   style={{
                     color: "var(--text)",
@@ -133,8 +159,10 @@ function Auth() {
                 </label>
 
                 <input
+                  id="username"
                   {...register("username")}
                   type="text"
+                  autoComplete="username"
                   placeholder="Sepide"
                   className="
 w-full
@@ -164,6 +192,7 @@ focus:ring-2
           </div>
           <div>
             <label
+              htmlFor="email"
               className="mb-2 block text-sm font-medium"
               style={{
                 color: "var(--text)",
@@ -173,8 +202,10 @@ focus:ring-2
             </label>
 
             <input
+              id="email"
               {...register("email")}
               type="email"
+              autoComplete="email"
               placeholder="you@example.com"
               className="
 w-full
@@ -203,6 +234,7 @@ focus:ring-2
 
           <div>
             <label
+              htmlFor="password"
               className="mb-2 block text-sm font-medium"
               style={{
                 color: "var(--text)",
@@ -212,8 +244,10 @@ focus:ring-2
             </label>
 
             <input
+              id="password"
               {...register("password")}
               type="password"
+              autoComplete={isLogin ? "current-password" : "new-password"}
               placeholder="••••••••"
               className="
 w-full
@@ -239,15 +273,20 @@ focus:ring-2
               </p>
             )}
             {authError && (
-              <p className="mt-2 text-sm text-red-500">{authError}</p>
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                {authError}
+              </p>
             )}
             {authInfo && (
-              <p className="mt-2 text-sm text-emerald-600">{authInfo}</p>
+              <p role="status" className="mt-2 text-sm text-emerald-700">
+                {authInfo}
+              </p>
             )}
           </div>
 
           <button
-            disabled={loading}
+            type="submit"
+            disabled={loading || !hasSupabase}
             className="
               mt-6
               w-full
@@ -259,13 +298,21 @@ focus:ring-2
               duration-200
               hover:scale-[1.02]
               active:scale-[0.98]
+              disabled:cursor-not-allowed
+              disabled:opacity-60
             "
             style={{
               background: "var(--button-gradient)",
               color: "white",
             }}
           >
-            {isLogin ? "Sign In" : "Create Account"}
+            {loading
+              ? isLogin
+                ? "Signing in..."
+                : "Creating account..."
+              : isLogin
+                ? "Sign In"
+                : "Create Account"}
           </button>
         </form>
 
@@ -281,6 +328,7 @@ focus:ring-2
 
           <button
             type="button"
+            disabled={loading}
             onClick={() => {
               setIsLogin((prev) => !prev);
               reset();
@@ -308,7 +356,7 @@ focus:ring-2
               color: "var(--text-light)",
             }}
           >
-            FlashLingo v0.1
+            FlashLingo v1.0.0
           </p>
         </div>
       </div>

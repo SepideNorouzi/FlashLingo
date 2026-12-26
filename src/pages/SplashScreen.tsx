@@ -3,7 +3,7 @@ import styles from "../styles/AuthLayout.module.css";
 function SplashScreen() {
   return (
     <main
-      className="flex min-h-screen items-center justify-center overflow-hidden"
+      className="flex min-h-dvh items-center justify-center overflow-hidden"
       style={{ background: "var(--bg)" }}
     >
       <div className={`${styles.splash} flex flex-col items-center`}>
@@ -26,7 +26,7 @@ function SplashScreen() {
         </div>
 
         <h1
-          className="text-5xl font-extrabold tracking-tight"
+          className="text-4xl font-extrabold tracking-tight sm:text-5xl"
           style={{ color: "var(--text)" }}
         >
           FlashLingo

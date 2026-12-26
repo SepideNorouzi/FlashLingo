@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import AddProjectCard from "../components/dashboard/AddProjectCard";
 import ProjectCard from "../components/dashboard/ProjectCard";
@@ -5,72 +6,113 @@ import ProjectCard from "../components/dashboard/ProjectCard";
 import { useProjects } from "../hooks/useProjects";
 import { useFlashcards } from "../hooks/useCards";
 import { projectRepository } from "../repository/projectRepository";
+import { toast } from "sonner";
+import { FolderKanban } from "lucide-react";
 
 function Projects() {
   const navigate = useNavigate();
 
-  const { projects, totalProjects } = useProjects();
+  const { projects, totalProjects, isLoading, isError } = useProjects();
 
   const createProject = projectRepository.useCreateProject();
   const deleteProject = projectRepository.useDeleteProject();
 
   const { cards } = useFlashcards();
+  const projectStats = useMemo(() => {
+    const stats = new Map<string, { total: number; learned: number }>();
+    for (const card of cards) {
+      const current = stats.get(card.projectId) ?? { total: 0, learned: 0 };
+      current.total += 1;
+      if (card.learned) current.learned += 1;
+      stats.set(card.projectId, current);
+    }
+    return stats;
+  }, [cards]);
+
+  async function handleCreate(name: string) {
+    try {
+      await createProject.mutateAsync(name);
+      toast.success("Project created.");
+    } catch {
+      toast.error("We couldn't create that project.");
+      throw new Error("Project creation failed");
+    }
+  }
+
+  function handleDelete(id: string, name: string) {
+    if (!window.confirm(`Delete “${name}” and all of its flashcards?`)) return;
+
+    deleteProject.mutate(id, {
+      onSuccess: () => toast.success("Project deleted."),
+      onError: () => toast.error("We couldn't delete that project."),
+    });
+  }
 
   return (
     <section
-      className="mt-8 rounded-[30px] border p-6"
+      className="premium-panel mt-5 p-5 sm:p-6"
       style={{
-        background:
-          "linear-gradient(135deg,var(--primary-light),var(--secondary-light))",
-        borderColor: "var(--border)",
-        boxShadow: "0 15px 35px var(--shadow)",
+        background: "var(--surface-gradient)",
       }}
     >
-      {/* Header */}
-      <div
-        className="mb-6 flex items-center justify-between border-l-4 pl-4"
-        style={{
-          borderColor: "var(--primary)",
-        }}
-      >
-        <div>
-          <h2 className="text-2xl font-bold" style={{ color: "var(--text)" }}>
-            Projects
-          </h2>
-
-          <p className="mt-1 text-sm" style={{ color: "var(--text-light)" }}>
-            Organize your flashcard collections.
-          </p>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+            <FolderKanban size={18} />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+              Your projects
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-light)]">
+              Pick a collection and continue learning.
+            </p>
+          </div>
         </div>
 
-        <span
-          className="rounded-full px-4 py-1 text-sm font-semibold"
-          style={{
-            background: "var(--primary-light)",
-            color: "var(--primary)",
-          }}
-        >
-          {totalProjects}
+        <span className="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)] ring-1 ring-[var(--border)]">
+          {totalProjects} {totalProjects === 1 ? "project" : "projects"}
         </span>
       </div>
 
-      {/* List */}
-      <div className="custom-scrollbar max-h-80 space-y-4 overflow-y-auto pr-4">
-        {projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            name={project.name}
-            flashcardCount={
-              cards.filter((card) => card.projectId === project.id).length
-            }
-            onClick={() =>
-              navigate(`/flashcards?projectId=${project.id}`, { replace: true })
-            }
-            onDelete={() => deleteProject.mutate(project.id)}
-          />
-        ))}
+      <div className="custom-scrollbar grid max-h-[30rem] gap-3 overflow-y-auto pr-1 lg:grid-cols-2">
+        {isLoading && (
+          <p className="py-6 text-center text-sm text-[var(--text-light)]">
+            Loading projects…
+          </p>
+        )}
+        {isError && (
+          <p role="alert" className="py-6 text-center text-sm text-red-600">
+            Projects couldn't be loaded. Check your connection and try again.
+          </p>
+        )}
+        {projects.map((project) => {
+          const stats = projectStats.get(project.id) ?? {
+            total: 0,
+            learned: 0,
+          };
+          return (
+            <ProjectCard
+              key={project.id}
+              name={project.name}
+              flashcardCount={stats.total}
+              learnedCount={stats.learned}
+              onClick={() =>
+                navigate(`/flashcards?projectId=${project.id}`, { replace: true })
+              }
+              onDelete={() => handleDelete(project.id, project.name)}
+              isDeleting={
+                deleteProject.isPending && deleteProject.variables === project.id
+              }
+            />
+          );
+        })}
 
-        <AddProjectCard onAdd={(name) => createProject.mutate(name)} />
+        <AddProjectCard
+          onAdd={handleCreate}
+          isAdding={createProject.isPending}
+          disabled={isLoading || isError}
+        />
       </div>
     </section>
   );

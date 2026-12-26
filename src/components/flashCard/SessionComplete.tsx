@@ -16,7 +16,7 @@ function SessionComplete({ correct, wrong }: SessionCompleteProps) {
 
   return (
     <main
-      className={`min-h-screen flex items-center justify-center px-4 sm:px-6 ${styles.page}`}
+      className={`flex min-h-dvh items-center justify-center px-4 py-6 sm:px-6 ${styles.page}`}
     >
       <div
         className={`
@@ -24,10 +24,8 @@ function SessionComplete({ correct, wrong }: SessionCompleteProps) {
           max-w-[360px]
           sm:max-w-[430px]
           md:max-w-[560px]
-          cursor-pointer
           ${styles.cardWrapper}
         `}
-        onClick={() => navigate("/dashboard", { replace: true })}
       >
         <CardShell>
           {/* Floating decorations */}
@@ -144,13 +142,14 @@ function SessionComplete({ correct, wrong }: SessionCompleteProps) {
           </div>
 
           {/* Footer */}
-          <div className="relative z-10 w-full flex justify-center">
-            <p
-              className="text-center text-xs sm:text-sm w-full px-2"
-              style={{ color: "var(--text-light)" }}
+          <div className="relative z-10 flex w-full justify-center">
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard", { replace: true })}
+              className="rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
             >
-              Tap anywhere to return to dashboard
-            </p>
+              Return to dashboard
+            </button>
           </div>
         </CardShell>
       </div>

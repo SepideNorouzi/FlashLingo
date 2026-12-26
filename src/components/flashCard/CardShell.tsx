@@ -21,12 +21,13 @@ function CardShell({ children, background }: CardShellProps) {
     overflow-hidden
     rounded-[36px]
     border
-    p-8
+        p-6
+        sm:p-8
     md:h-[420px]
     md:max-w-[560px]
   "
       style={{
-        background: background ?? "white",
+        background: background ?? "var(--surface)",
         borderColor: "var(--border)",
         boxShadow: "0 25px 60px var(--shadow)",
       }}

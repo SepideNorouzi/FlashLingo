@@ -5,21 +5,41 @@ import styles from "../styles/AuthLayout.module.css";
 import { useEffect, useState } from "react";
 import SplashScreen from "./SplashScreen";
 
+function shouldShowSplash() {
+  try {
+    return (
+      sessionStorage.getItem("flashlingo:splash-seen") !== "true" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+function markSplashSeen() {
+  try {
+    sessionStorage.setItem("flashlingo:splash-seen", "true");
+  } catch {
+    // The splash remains optional when storage is unavailable.
+  }
+}
+
 function Intro() {
   const navigate = useNavigate();
 
   const setMode = useModeStore((state) => state.setMode);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(shouldShowSplash);
   const [fadeSplash, setFadeSplash] = useState(false);
 
   useEffect(() => {
-    // Start fading after 1.8s
+    if (!showSplash) return;
+
     const fadeTimer = setTimeout(() => {
       setFadeSplash(true);
     }, 1800);
 
-    // Remove splash after fade finishes
     const removeTimer = setTimeout(() => {
+      markSplashSeen();
       setShowSplash(false);
     }, 2200);
 
@@ -27,7 +47,7 @@ function Intro() {
       clearTimeout(fadeTimer);
       clearTimeout(removeTimer);
     };
-  }, []);
+  }, [showSplash]);
 
   function handleDemo() {
     setMode("demo");
@@ -52,7 +72,7 @@ function Intro() {
         </div>
       )}
       <main
-        className={`${styles.page} min-h-screen flex items-center justify-center px-6 py-10`}
+          className={`${styles.page} flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-10`}
         style={{
           background: "var(--bg)",
         }}
@@ -77,7 +97,8 @@ function Intro() {
           w-full
           max-w-xl
           rounded-3xl
-          p-10
+          p-6
+          sm:p-10
           border
         "
           style={{
@@ -118,6 +139,7 @@ mx-auto
 
           <div className="mt-12 space-y-5">
             <button
+              type="button"
               onClick={handleDemo}
               className="
               w-full
@@ -173,6 +195,7 @@ mx-auto
             </div>
 
             <button
+              type="button"
               onClick={handleLogin}
               className="
               w-full
@@ -221,7 +244,7 @@ mx-auto
                 color: "var(--text-light)",
               }}
             >
-              FlashLingo v0.1
+              FlashLingo v1.0.0
             </p>
           </div>
         </div>

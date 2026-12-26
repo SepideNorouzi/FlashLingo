@@ -1,6 +1,6 @@
 .page {
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .page::before {
@@ -72,39 +72,6 @@
   animation: float3 8s ease-in-out infinite;
 }
 
-.logo {
-  display: inline-block;
-  animation: logoFloat 5s ease-in-out infinite;
-}
-
-.primaryButton {
-  position: relative;
-  overflow: hidden;
-}
-
-.primaryButton::before {
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.35) 50%,
-    transparent 80%
-  );
-
-  transform: translateX(-120%);
-}
-
-.primaryButton:hover::before {
-  transition: transform 0.7s ease;
-
-  transform: translateX(120%);
-}
-
 .flower {
   display: inline-block;
   animation: flowerSpin 8s ease-in-out infinite;
@@ -118,17 +85,6 @@
 
   50% {
     transform: rotate(12deg) scale(1.08);
-  }
-}
-
-@keyframes logoFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
   }
 }
 
@@ -165,56 +121,30 @@
 }
 
 .title {
-  animation: titleEntrance 2.4s forwards;
+  animation: titleEntrance 0.65s both;
 }
 
 .subtitle {
-  animation: subtitleEntrance 2.4s forwards;
+  animation: titleEntrance 0.65s 0.1s both;
 }
 
-@keyframes logoEntrance {
-  0% {
+.splash {
+  animation: splashEntrance 0.55s both;
+}
+
+@keyframes splashEntrance {
+  from {
     opacity: 0;
-    transform: scale(0.65) translateY(18px);
-    filter: blur(12px);
-  }
-
-  18% {
-    opacity: 1;
-    transform: scale(1.05);
-    filter: blur(0);
-  }
-
-  30% {
-    transform: scale(1);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(-55px);
-    filter: blur(0);
+    transform: translateY(12px) scale(0.96);
   }
 }
 
-/* @keyframes titleEntrance {
-  0% {
+@keyframes titleEntrance {
+  from {
     opacity: 0;
-    transform: translateY(25px);
-    filter: blur(6px);
+    transform: translateY(14px);
   }
-
-  20% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(25);
-    filter: blur(0);
-  }
-} */
+}
 
 @keyframes splashExit {
   from {
@@ -223,19 +153,5 @@
 
   to {
     opacity: 0;
-  }
-}
-
-@keyframes logoFloat {
-  0% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-
-  100% {
-    transform: translateY(0);
   }
 }

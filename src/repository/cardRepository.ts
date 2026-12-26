@@ -6,17 +6,17 @@ import type { FlashcardFilters } from "../types/cardFilter";
 
 export const cardRepository = {
   useCards(filters: FlashcardFilters = {}) {
-    const mode = useModeStore((s) => s.mode); //  real hook, always called
-    const demoCards = demoCardRepo.useCards(filters); //  always called
-    const adminCards = adminCardRepo.useCards(filters); //  always called
+    const mode = useModeStore((state) => state.mode);
+    const demoCards = demoCardRepo.useCards(filters);
+    const adminCards = adminCardRepo.useCards(filters, mode === "admin");
 
-    return mode === "demo" ? demoCards : adminCards; // only the RETURN is conditional
+    return mode === "demo" ? demoCards : adminCards;
   },
 
   useCreateCard() {
     const mode = useModeStore((s) => s.mode);
-    const demoMutation = demoCardRepo.useCreateCard(); //  always called
-    const adminMutation = adminCardRepo.useCreateCard(); //  always called
+    const demoMutation = demoCardRepo.useCreateCard();
+    const adminMutation = adminCardRepo.useCreateCard();
 
     return mode === "demo" ? demoMutation : adminMutation;
   },
@@ -25,14 +25,6 @@ export const cardRepository = {
     const mode = useModeStore((s) => s.mode);
     const demoMutation = demoCardRepo.useUpdateCard();
     const adminMutation = adminCardRepo.useUpdateCard();
-
-    return mode === "demo" ? demoMutation : adminMutation;
-  },
-
-  useDeleteCard() {
-    const mode = useModeStore((s) => s.mode);
-    const demoMutation = demoCardRepo.useDeleteCard();
-    const adminMutation = adminCardRepo.useDeleteCard();
 
     return mode === "demo" ? demoMutation : adminMutation;
   },

@@ -30,8 +30,6 @@ export function useAuth() {
       setSession(session);
       setMode("admin");
       navigate("/dashboard");
-    } catch (error) {
-      throw error;
     } finally {
       setLoading(false);
     }
@@ -47,19 +45,19 @@ export function useAuth() {
         password,
       );
 
-      // Email confirmation enabled → no session yet
-      if (!session || !user) {
-        throw new Error(
-          "Account created. Check your email to confirm, then sign in. Or disable Confirm email in Supabase Auth settings for local testing.",
-        );
+      if (!session) {
+        return { requiresEmailConfirmation: true };
+      }
+
+      if (!user) {
+        throw new Error("Account creation did not return a user. Please try again.");
       }
 
       setUser(user);
       setSession(session);
       setMode("admin");
       navigate("/dashboard");
-    } catch (error) {
-      throw error;
+      return { requiresEmailConfirmation: false };
     } finally {
       setLoading(false);
     }

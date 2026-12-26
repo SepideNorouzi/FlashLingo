@@ -5,9 +5,9 @@ import { demoProjectRepo } from "./project/demoProjectRepo";
 
 export const projectRepository = {
   useProjects() {
-    const mode = useModeStore((s) => s.mode);
-    const demoProjects = demoProjectRepo.useProjects(); //  always called
-    const adminProjects = adminProjectRepo.useProjects(); //  always called
+    const mode = useModeStore((state) => state.mode);
+    const demoProjects = demoProjectRepo.useProjects();
+    const adminProjects = adminProjectRepo.useProjects(mode === "admin");
 
     return mode === "demo" ? demoProjects : adminProjects;
   },

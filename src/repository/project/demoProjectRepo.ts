@@ -1,28 +1,26 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { useProjectStore } from "../../store/demoProjectStore";
+import { useCardStore } from "../../store/demoCardStore";
 import type { Project } from "../../types/project";
+import { createId } from "../../lib/id";
 
 export const demoProjectRepo = {
-  getAll() {
-    return useProjectStore.getState().projects;
-  },
-
   useProjects() {
-    return useProjectStore((state) => state.projects);
-  },
-
-  getById(id: string) {
-    return useProjectStore
-      .getState()
-      .projects.find((project) => project.id === id);
+    const projects = useProjectStore((state) => state.projects);
+    return {
+      data: projects,
+      isLoading: false,
+      isError: false,
+      error: null,
+    };
   },
 
   useCreateProject() {
     return useMutation({
       mutationFn: async (name: string) => {
         const project: Project = {
-          id: crypto.randomUUID(),
+          id: createId(),
           name,
           createdAt: new Date().toISOString(),
         };
@@ -38,6 +36,7 @@ export const demoProjectRepo = {
     return useMutation({
       mutationFn: async (id: string) => {
         useProjectStore.getState().deleteProject(id);
+        useCardStore.getState().deleteCardsByProject(id);
       },
     });
   },

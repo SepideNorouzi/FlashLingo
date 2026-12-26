@@ -1,23 +1,26 @@
-import { Route, Routes } from "react-router";
-import Dashboard from "../pages/Dashboard";
-import MainLayout from "../layout/MainLayout";
-import Flashcard from "../pages/FlashCard";
-import StudyLayout from "../layout/StudyLayout";
-import Intro from "../pages/Intro";
-import AuthPage from "../pages/AuthPage";
+import { lazy, Suspense } from "react";
+import { Navigate, Outlet, Route, Routes } from "react-router";
 import ProtectedRoutes from "../components/auth/ProtectedRoutes";
 import { useModeStore } from "../store/modeStore";
 import Loading from "../components/Loading";
-import AuthInProgress from "../pages/InProgress";
 import RedirectIfAuthenticated from "../components/auth/RedirectAuth";
 
-function Router() {
+const Dashboard = lazy(() => import("../pages/Dashboard"));
+const MainLayout = lazy(() => import("../layout/MainLayout"));
+const Flashcard = lazy(() => import("../pages/FlashCard"));
+const StudyLayout = lazy(() => import("../layout/StudyLayout"));
+const Intro = lazy(() => import("../pages/Intro"));
+const AuthPage = lazy(() => import("../pages/AuthPage"));
+
+function ModeGuard() {
   const mode = useModeStore((state) => state.mode);
+  return mode === "admin" ? <ProtectedRoutes /> : <Outlet />;
+}
+
+function Router() {
   return (
-    <div>
+    <Suspense fallback={<Loading />}>
       <Routes>
-        <Route path="/auth-progress" element={<AuthInProgress />} />
-        <Route path="/load" element={<Loading />} />
         <Route
           path="/"
           element={
@@ -34,28 +37,18 @@ function Router() {
             </RedirectIfAuthenticated>
           }
         />
-        {mode == "admin" ? (
-          <Route element={<ProtectedRoutes />}>
-            <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-            </Route>
+        <Route element={<ModeGuard />}>
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
 
-            <Route element={<StudyLayout />}>
-              <Route path="/flashcards" element={<Flashcard />} />
-            </Route>
+          <Route element={<StudyLayout />}>
+            <Route path="/flashcards" element={<Flashcard />} />
           </Route>
-        ) : (
-          <Route>
-            <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-            </Route>
-            <Route element={<StudyLayout />}>
-              <Route path="/flashcards" element={<Flashcard />} />
-            </Route>{" "}
-          </Route>
-        )}
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </div>
+    </Suspense>
   );
 }
 

@@ -6,22 +6,24 @@ import type { FlashcardFilters } from "../../types/cardFilter";
 const FLASHCARDS_KEY = ["flashcards"];
 
 export const adminCardRepo = {
-  async getCards(filters: FlashcardFilters = {}) {
-    return await flashcardService.getCards(filters);
-  },
-
-  useCards(filters: FlashcardFilters = {}) {
-    const { data = [], isLoading } = useQuery({
-      queryKey: [...FLASHCARDS_KEY, filters],
+  useCards(filters: FlashcardFilters = {}, enabled = true) {
+    const query = useQuery({
+      queryKey: [
+        ...FLASHCARDS_KEY,
+        filters.projectId ?? null,
+        filters.mistakeOnly ?? false,
+        filters.random ?? false,
+      ],
       queryFn: () => flashcardService.getCards(filters),
-      staleTime: 0,
+      enabled,
     });
 
-    return { data, isLoading };
-  },
-
-  async getById(id: string) {
-    return await flashcardService.getById(id);
+    return {
+      data: query.data ?? [],
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+    };
   },
 
   useCreateCard() {
@@ -48,12 +50,4 @@ export const adminCardRepo = {
     });
   },
 
-  useDeleteCard() {
-    const queryClient = useQueryClient();
-    return useMutation({
-      mutationFn: flashcardService.delete,
-      onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: FLASHCARDS_KEY }),
-    });
-  },
 };

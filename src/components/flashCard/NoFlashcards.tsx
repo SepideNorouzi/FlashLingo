@@ -1,10 +1,7 @@
-import { Layers, Plus } from "lucide-react";
+import { Layers } from "lucide-react";
+import { Link } from "react-router";
 
-type NoFlashcardsProps = {
-  onCreateCard?: () => void;
-};
-
-function NoFlashcards({ onCreateCard }: NoFlashcardsProps) {
+function NoFlashcards() {
   return (
     <div className="flex flex-col items-center justify-center text-center py-24 px-6">
       {/* Icon badge — same visual language as the sidebar logo:
@@ -52,33 +49,12 @@ function NoFlashcards({ onCreateCard }: NoFlashcardsProps) {
         one word at a time.
       </p>
 
-      {onCreateCard && (
-        <button
-          onClick={onCreateCard}
-          className="
-            mt-8
-            inline-flex
-            items-center
-            gap-2
-            rounded-xl
-            px-6
-            py-3
-            font-semibold
-            text-white
-            transition
-            duration-200
-            hover:-translate-y-0.5
-            hover:shadow-lg
-          "
-          style={{
-            background: "var(--button-gradient)",
-            boxShadow: "0 8px 20px var(--shadow)",
-          }}
-        >
-          <Plus size={18} strokeWidth={2.5} />
-          Add your first card
-        </button>
-      )}
+      <Link
+        to="/dashboard"
+        className="mt-8 inline-flex rounded-xl bg-[var(--primary)] px-6 py-3 font-semibold text-white transition hover:brightness-110"
+      >
+        Return to dashboard
+      </Link>
     </div>
   );
 }

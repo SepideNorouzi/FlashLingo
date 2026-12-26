@@ -1,7 +1,8 @@
 :root {
-  --bg: #f0eaff;
+  color-scheme: light;
+  --bg: #f5f2fb;
   --surface: #ffffff;
-  --surface-soft: #f8f4ff;
+  --surface-soft: #faf8fe;
 
   --primary: #7c3aed;
   --primary-light: #ede9fe;
@@ -11,14 +12,74 @@
 
   --accent: #6d28d9;
 
-  --text: #1e1140;
-  --text-light: #5b4b8a;
+  --text: #21163d;
+  --text-light: #75658f;
 
-  --border: #ddd6fe;
+  --border: #e5def4;
+  --border-soft: #eee9f7;
 
-  --shadow: rgba(124, 58, 237, 0.15);
+  --shadow: rgba(76, 29, 149, 0.12);
+  --panel-bg: rgba(255, 255, 255, 0.82);
+  --panel-border: rgba(229, 222, 244, 0.9);
+  --panel-inset: rgba(255, 255, 255, 0.8);
+  --panel-shadow: rgba(54, 34, 98, 0.08);
+  --panel-hover-shadow: rgba(76, 29, 149, 0.13);
+  --sidebar-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-border: rgba(255, 255, 255, 0.65);
+  --shell-glow-1: rgba(216, 180, 254, 0.28);
+  --shell-glow-2: rgba(251, 207, 232, 0.24);
+  --glass-surface: rgba(255, 255, 255, 0.8);
+  --activity-0: #f1eef9;
+  --activity-1: #e9d5ff;
+  --activity-2: #c4b5fd;
+  --activity-3: #8b5cf6;
+  --activity-4: #5b21b6;
+  --chart-point: #ffffff;
+  --warning-soft: #fff7ed;
+  --warning-text: #c2410c;
+  --danger-soft: #fff1f2;
+  --danger: #e11d48;
 
   /* Gradients */
-  --surface-gradient: linear-gradient(135deg, #ffffff, #f8f4ff);
-  --button-gradient: linear-gradient(135deg, #7c3aed, #e11d78);
+  --surface-gradient: linear-gradient(145deg, #ffffff, #faf8fe);
+  --button-gradient: linear-gradient(135deg, #6d28d9, #db2777);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0917;
+  --surface: #181124;
+  --surface-soft: #20172f;
+  --primary: #a78bfa;
+  --primary-light: #302248;
+  --secondary: #f472b6;
+  --secondary-light: #3a1830;
+  --accent: #c4b5fd;
+  --text: #f6f0ff;
+  --text-light: #b7a9cd;
+  --border: #3b2e50;
+  --border-soft: #2e2440;
+  --shadow: rgba(0, 0, 0, 0.42);
+  --panel-bg: rgba(25, 17, 38, 0.88);
+  --panel-border: rgba(75, 58, 101, 0.86);
+  --panel-inset: rgba(255, 255, 255, 0.045);
+  --panel-shadow: rgba(0, 0, 0, 0.3);
+  --panel-hover-shadow: rgba(0, 0, 0, 0.42);
+  --sidebar-bg: rgba(18, 12, 29, 0.9);
+  --sidebar-border: rgba(75, 58, 101, 0.65);
+  --shell-glow-1: rgba(109, 40, 217, 0.2);
+  --shell-glow-2: rgba(190, 24, 93, 0.15);
+  --glass-surface: rgba(39, 28, 57, 0.88);
+  --activity-0: #231a32;
+  --activity-1: #3a2856;
+  --activity-2: #5b3d84;
+  --activity-3: #8b5cf6;
+  --activity-4: #c084fc;
+  --chart-point: #181124;
+  --warning-soft: #352116;
+  --warning-text: #fdba74;
+  --danger-soft: #351722;
+  --danger: #fb7185;
+  --surface-gradient: linear-gradient(145deg, #1d142b, #171021);
+  --button-gradient: linear-gradient(135deg, #7c3aed, #db2777);
 }

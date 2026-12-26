@@ -2,7 +2,7 @@
 
 FlashLingo is a modern flashcard application designed to make my language learning simple, organized, and enjoyable.
 
-The application allows users to organize vocabulary into projects, review flashcards through interactive study sessions, and track their learning progress with a clean and responsive interface.
+The application allows users to organize vocabulary into projects, review flashcards through interactive study sessions, and track learning progress in a clean, responsive interface. It works immediately in persistent demo mode and optionally supports private cloud accounts through Supabase.
 
 Built with **React**, **TypeScript**, **Vite**, **Zustand**, and **TanStack Query**, the project focuses on scalable architecture, reusable components, and a smooth user experience.
 
@@ -17,7 +17,12 @@ Built with **React**, **TypeScript**, **Vite**, **Zustand**, and **TanStack Quer
 - Mark answers as correct or incorrect
 - Track learned and review cards
 - Responsive mobile-first design
-- Demo/Admin repository architecture for future backend integration
+- Persistent local demo mode
+- Optional authenticated Supabase account mode with row-level security
+- Keyboard, touch, and pointer-friendly study controls
+- Activity streak calendar based on real learning actions
+- Recent recall-accuracy progress chart
+- Persistent light and dark themes
 
 ---
 
@@ -66,7 +71,7 @@ Repository
 Demo Repository / Admin Repository
       │
       ▼
-Zustand Store
+Local Zustand Store / Supabase
 ```
 
 This approach makes it easy to switch between demo data and a real backend without changing the UI.
@@ -75,16 +80,18 @@ This approach makes it easy to switch between demo data and a real backend witho
 
 ## Getting Started
 
+Requirements: Node.js 20.19+ and npm 10+.
+
 Clone the repository:
 
 ```bash
 git clone https://github.com/SepideNorouzi/flashlingo.git
 ```
 
-Install dependencies:
+Install the exact dependency versions from the lockfile:
 
 ```bash
-npm install
+npm ci
 ```
 
 Start the development server:
@@ -105,6 +112,23 @@ Preview the production build:
 npm run preview
 ```
 
+Run all quality checks:
+
+```bash
+npm run check
+```
+
+### Optional account mode
+
+Demo mode requires no configuration. To enable sign-up, sign-in, and cloud sync:
+
+1. Create a Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor.
+3. Copy `.env.example` to `.env.local`.
+4. Add the project URL and public anon key to `.env.local`.
+
+Never place a Supabase service-role key in this frontend project.
+
 ---
 
 ## Current Features
@@ -118,19 +142,18 @@ npm run preview
 - Add Flashcard Modal
 - Responsive Desktop & Mobile Navigation
 - Progress Statistics
+- 12-Week Activity Heatmap
+- Recent Recall-Accuracy Analytics
 
 ---
 
-## Future Improvements
+## Possible Future Improvements
 
-- User Authentication
-- Cloud Database
 - Daily Review Goals
 - Flashcard Images
 - Audio Pronunciation
 - Import / Export Decks
 - Statistics Dashboard
-- Dark Mode
 - Offline Support
 - Multi-language Support
 

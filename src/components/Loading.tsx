@@ -1,8 +1,10 @@
 function Loading() {
   return (
     <main
-      className="flex min-h-screen items-center justify-center"
+      className="flex min-h-dvh items-center justify-center"
       style={{ background: "var(--bg)" }}
+      role="status"
+      aria-live="polite"
     >
       <div className="relative flex items-center justify-center">
         {/* Outer ring */}
@@ -13,6 +15,7 @@ function Loading() {
             borderRightColor: "var(--secondary)",
           }}
         />
+        <span className="sr-only">Loading FlashLingo…</span>
 
         {/* Inner ring */}
         <div

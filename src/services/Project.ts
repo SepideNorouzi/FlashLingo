@@ -25,29 +25,16 @@ export const projectService = {
     return data.map(mapProject);
   },
 
-  async getById(id: string) {
-    const db = requireSupabase();
-
-    const { data, error } = await db
-      .from("projects")
-      .select("*")
-      .eq("id", id)
-      // ↑ no user_id filter — RLS blocks access to others' projects
-      .single();
-
-    if (error || !data) throw error ?? new Error("Project not found.");
-
-    return mapProject(data);
-  },
-
   async create(name: string) {
     const db = requireSupabase();
 
     const {
       data: { user },
+      error: userError,
     } = await db.auth.getUser();
     // ↑ still need user.id here — because we INSERT it as the owner
 
+    if (userError) throw userError;
     if (!user) throw new Error("User is not authenticated.");
 
     const { data, error } = await db

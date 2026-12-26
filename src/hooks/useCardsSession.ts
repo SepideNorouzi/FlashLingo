@@ -2,6 +2,8 @@
 import { useState, useCallback } from "react";
 import { cardRepository } from "../repository/cardRepository";
 import type { FlashCard } from "../types/flashcard";
+import { toast } from "sonner";
+import { useAnalyticsStore } from "../store/analyticsStore";
 
 export function useCardSession(cards: FlashCard[]) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -19,7 +21,7 @@ export function useCardSession(cards: FlashCard[]) {
   }, [isFinished]);
 
   const onCorrect = useCallback(async () => {
-    if (!currentCard) return;
+    if (!currentCard) return false;
 
     try {
       await updateCard.mutateAsync({
@@ -31,14 +33,18 @@ export function useCardSession(cards: FlashCard[]) {
       });
 
       setCorrectCount((c) => c + 1);
+      useAnalyticsStore.getState().recordAnswer(true);
       advance();
+      return true;
     } catch (error) {
-      console.error("Failed to update card:", error);
+      toast.error("We couldn't save that answer. Please try again.");
+      console.error("Failed to update card", error);
+      return false;
     }
   }, [currentCard, advance, updateCard]);
 
   const onWrong = useCallback(async () => {
-    if (!currentCard) return;
+    if (!currentCard) return false;
 
     try {
       await updateCard.mutateAsync({
@@ -50,9 +56,13 @@ export function useCardSession(cards: FlashCard[]) {
       });
 
       setWrongCount((c) => c + 1);
+      useAnalyticsStore.getState().recordAnswer(false);
       advance();
+      return true;
     } catch (error) {
-      console.error("Failed to update card:", error);
+      toast.error("We couldn't save that answer. Please try again.");
+      console.error("Failed to update card", error);
+      return false;
     }
   }, [currentCard, advance, updateCard]);
 
@@ -64,5 +74,6 @@ export function useCardSession(cards: FlashCard[]) {
     wrongCount,
     onCorrect,
     onWrong,
+    isUpdating: updateCard.isPending,
   };
 }

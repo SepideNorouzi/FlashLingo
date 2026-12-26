@@ -25,9 +25,13 @@ function Navbar() {
       </div>
 
       {/* Modals */}
-      <AddCardModal open={activeModal === "add-card"} onClose={closeModal} />
-      <SearchModal open={activeModal === "search"} onClose={closeModal} />
-      <SettingModal open={activeModal === "settings"} onClose={closeModal} />
+      {activeModal === "add-card" && (
+        <AddCardModal open onClose={closeModal} />
+      )}
+      {activeModal === "search" && <SearchModal open onClose={closeModal} />}
+      {activeModal === "settings" && (
+        <SettingModal open onClose={closeModal} />
+      )}
     </>
   );
 }

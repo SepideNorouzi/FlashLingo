@@ -15,7 +15,7 @@ function CardBack({ card }: CardBackProps) {
         <div
           className="rounded-full px-5 py-2 text-sm font-semibold"
           style={{
-            background: "rgba(255,255,255,.85)",
+            background: "var(--glass-surface)",
             color: "var(--primary)",
           }}
         >
@@ -25,22 +25,25 @@ function CardBack({ card }: CardBackProps) {
 
       <div className="relative z-10 text-center">
         <h1
-          className="text-5xl font-bold tracking-tight md:text-6xl"
+          className="max-w-full break-words text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl"
           style={{ color: "var(--text)" }}
         >
           {card.word}
         </h1>
-        <p
-          className="mt-4 text-lg italic md:text-xl"
-          style={{ color: "var(--text-light)" }}
-        >
-          /{card.pronunciation}/
-        </p>
+        {card.pronunciation && (
+          <p
+            className="mt-4 text-lg italic md:text-xl"
+            style={{ color: "var(--text-light)" }}
+          >
+            /{card.pronunciation}/
+          </p>
+        )}
         <div
           className="mx-auto mt-8 max-w-xs rounded-3xl px-6 py-5"
           style={{
-            background: "rgba(255,255,255,.72)",
+            background: "var(--glass-surface)",
             backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
           }}
         >
           <p
@@ -50,21 +53,15 @@ function CardBack({ card }: CardBackProps) {
             Translation
           </p>
           <h2
-            className="text-3xl font-bold md:text-4xl"
+            className="break-words text-2xl font-bold sm:text-3xl md:text-4xl"
             style={{ color: "var(--text)" }}
           >
             {card.meaning}
           </h2>
         </div>
-        <div
-          className="mt-6 text-center text-sm font-medium"
-          style={{
-            color: "var(--text-light)",
-            opacity: 0.75,
-          }}
-        >
-          ❌ Wrong &nbsp;&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ✅ Right
-        </div>
+        <p className="mt-5 text-center text-xs font-medium text-[var(--text-light)] opacity-75 sm:text-sm">
+          Choose below or use the arrow keys
+        </p>
       </div>
     </CardShell>
   );

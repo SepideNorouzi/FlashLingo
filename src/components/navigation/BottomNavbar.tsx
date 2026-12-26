@@ -11,33 +11,38 @@ function BottomNavbar({ onOpenModal }: BottomNavbarProps) {
     <nav
       className="
         fixed
-        bottom-5
+        bottom-3
+        safe-bottom
         left-1/2
         z-50
         flex
-        w-[260px]
+        w-[240px]
         -translate-x-1/2
         items-center
         justify-between
         rounded-full
-        px-5
-        py-2
+        px-4
+        py-1.5
         shadow-xl
       "
       style={{
-        background: "rgba(255,255,255,.78)",
+        background: "var(--sidebar-bg)",
         backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
         border: "1px solid var(--border)",
+        boxShadow: "0 18px 45px var(--shadow)",
       }}
     >
       <BottomNavButton
         icon={<Search size={20} />}
+        label="Search"
         onClick={() => onOpenModal("search")}
       />
 
       <button
         type="button"
         onClick={() => onOpenModal("add-card")}
+        aria-label="Add flashcard"
         className="
           flex
           h-12
@@ -61,6 +66,7 @@ function BottomNavbar({ onOpenModal }: BottomNavbarProps) {
 
       <BottomNavButton
         icon={<Settings size={20} />}
+        label="Settings"
         onClick={() => onOpenModal("settings")}
       />
     </nav>

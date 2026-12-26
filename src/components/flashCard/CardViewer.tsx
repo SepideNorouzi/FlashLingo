@@ -11,14 +11,16 @@ import type { FlashCard } from "../../types/flashcard";
 
 import CardFront from "./CardFront";
 import CardBack from "./CardBack";
+import ActionButtons from "./ActionButtons";
 
 import styles from "../../styles/CardViewer.module.css";
 
 interface CardViewerProps {
   card: FlashCard;
   projectName: string;
-  onCorrect: () => void;
-  onWrong: () => void;
+  onCorrect: () => Promise<boolean>;
+  onWrong: () => Promise<boolean>;
+  disabled?: boolean;
 }
 
 const SWIPE_THRESHOLD = 140;
@@ -35,6 +37,7 @@ function CardViewer({
   projectName,
   onCorrect,
   onWrong,
+  disabled = false,
 }: CardViewerProps) {
   // Tells the exiting card which direction to fly off in.
   const [exitDirection, setExitDirection] = useState<"left" | "right" | null>(
@@ -42,24 +45,25 @@ function CardViewer({
   );
 
   return (
-    <div className="relative mx-auto w-full max-w-[420px] md:max-w-[560px] h-[350px] md:h-[420px]">
+    <div className="relative mx-auto h-[430px] w-full max-w-[420px] md:h-[500px] md:max-w-[560px]">
       <AnimatePresence initial={false} custom={exitDirection} mode="popLayout">
         <SwipeCard
           key={card.id}
           card={card}
           projectName={projectName}
-          onSwipeRight={() => {
-            // 1. Lock in the exit direction for the animation.
+          onSwipeRight={async () => {
             setExitDirection("right");
-            // 2. Advance the SESSION immediately — do not wait on
-            //    any animation.data state and
-            //    visual state are now fully independent.
-            onCorrect();
+            const success = await onCorrect();
+            if (!success) setExitDirection(null);
+            return success;
           }}
-          onSwipeLeft={() => {
+          onSwipeLeft={async () => {
             setExitDirection("left");
-            onWrong();
+            const success = await onWrong();
+            if (!success) setExitDirection(null);
+            return success;
           }}
+          disabled={disabled}
         />
       </AnimatePresence>
     </div>
@@ -69,8 +73,9 @@ function CardViewer({
 interface SwipeCardProps {
   card: FlashCard;
   projectName: string;
-  onSwipeRight: () => void;
-  onSwipeLeft: () => void;
+  onSwipeRight: () => Promise<boolean>;
+  onSwipeLeft: () => Promise<boolean>;
+  disabled: boolean;
 }
 
 function SwipeCard({
@@ -78,8 +83,10 @@ function SwipeCard({
   projectName,
   onSwipeRight,
   onSwipeLeft,
+  disabled,
 }: SwipeCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isResolved, setIsResolved] = useState(false);
 
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-250, 0, 250], [-14, 0, 14]);
@@ -92,6 +99,7 @@ function SwipeCard({
   const resolved = useRef(false);
 
   function handleFlip() {
+    if (disabled || resolved.current) return;
     if (hasDragged.current) {
       hasDragged.current = false;
       return;
@@ -103,30 +111,42 @@ function SwipeCard({
     _: MouseEvent | TouchEvent | PointerEvent,
     info: { offset: { x: number } },
   ) {
-    if (!isFlipped || resolved.current) return;
+    if (!isFlipped || resolved.current || disabled) return;
 
     const offset = info.offset.x;
 
     if (offset > SWIPE_THRESHOLD) {
-      resolved.current = true;
-      onSwipeRight();
+      void resolveAnswer("right");
       return;
     }
 
     if (offset < -SWIPE_THRESHOLD) {
-      resolved.current = true;
-      onSwipeLeft();
+      void resolveAnswer("left");
       return;
     }
 
     animate(x, 0, { type: "spring", stiffness: 350, damping: 28 });
   }
 
+  async function resolveAnswer(direction: "left" | "right") {
+    if (!isFlipped || resolved.current || disabled) return;
+    resolved.current = true;
+    setIsResolved(true);
+    const success =
+      direction === "right" ? await onSwipeRight() : await onSwipeLeft();
+
+    if (!success) {
+      resolved.current = false;
+      setIsResolved(false);
+      animate(x, 0, { type: "spring", stiffness: 350, damping: 28 });
+    }
+  }
+
   return (
     <motion.div
       className={`${styles.scene} absolute inset-0`}
       style={{ x, rotate }}
-      drag={isFlipped ? "x" : false}
+      drag={isFlipped && !disabled ? "x" : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.2}
       onDragStart={() => {
@@ -134,14 +154,27 @@ function SwipeCard({
       }}
       onDragEnd={handleDragEnd}
       onClick={handleFlip}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleFlip();
+        } else if (event.key === "ArrowLeft") {
+          void resolveAnswer("left");
+        } else if (event.key === "ArrowRight") {
+          void resolveAnswer("right");
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={
+        isFlipped
+          ? "Answer revealed. Use the answer buttons or arrow keys."
+          : `Flashcard for ${card.word}. Activate to reveal the answer.`
+      }
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{
-        x: exitVariants.x,
-        rotate: exitVariants.rotate,
-        opacity: 0,
-        transition: { duration: 0.28 },
-      }}
+      variants={cardVariants}
+      exit="exit"
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
     >
       <motion.div
@@ -165,10 +198,29 @@ function SwipeCard({
           <CardBack card={card} />
         </div>
       </div>
+      <div
+        className="absolute top-[calc(100%+1rem)] w-full"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
+      >
+        <ActionButtons
+          isFlipped={isFlipped}
+          disabled={disabled || isResolved}
+          onCorrect={() => void resolveAnswer("right")}
+          onWrong={() => void resolveAnswer("left")}
+        />
+      </div>
     </motion.div>
   );
 }
 
-const exitVariants = { x: 0, rotate: 0 };
+const cardVariants = {
+  exit: (direction: "left" | "right" | null) => ({
+    x: direction === "right" ? 700 : direction === "left" ? -700 : 0,
+    rotate: direction === "right" ? 14 : direction === "left" ? -14 : 0,
+    opacity: 0,
+    transition: { duration: 0.28 },
+  }),
+};
 
 export default CardViewer;

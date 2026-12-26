@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 
 interface AddProjectCardProps {
-  onAdd: (name: string) => void;
+  onAdd: (name: string) => Promise<void>;
+  isAdding?: boolean;
+  disabled?: boolean;
 }
 
-function AddProjectCard({ onAdd }: AddProjectCardProps) {
+function AddProjectCard({
+  onAdd,
+  isAdding = false,
+  disabled = false,
+}: AddProjectCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState("");
 
@@ -12,37 +19,26 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
     return (
       <button
         onClick={() => setIsEditing(true)}
-        className="
-    group
-    w-full
-    rounded-2xl
-    border-2
-    border-dashed
-    py-5
-    text-base
-    font-semibold
-    transition-all
-    duration-300
-    hover:-translate-y-1
-    hover:shadow-md
-    active:scale-[0.98]
-  "
+        type="button"
+        disabled={disabled}
+        className="group flex min-h-[106px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--primary-light)] text-sm font-medium text-[var(--primary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--primary)] hover:brightness-105 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         style={{
           borderColor: "var(--border)",
           background: "var(--surface-soft)",
           color: "var(--text-light)",
         }}
       >
-        <span className="transition group-hover:text-violet-500">
-          + Add Project
+        <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--surface)] shadow-sm transition group-hover:scale-105">
+          <Plus size={14} />
         </span>
+        Add project
       </button>
     );
   }
 
   return (
     <div
-      className="rounded-2xl border p-5"
+      className="rounded-2xl border p-4"
       style={{
         background: "var(--surface)",
         borderColor: "var(--border)",
@@ -53,6 +49,15 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Project name..."
+        aria-label="Project name"
+        maxLength={60}
+        autoFocus
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setIsEditing(false);
+            setName("");
+          }
+        }}
         className="
   w-full
   rounded-xl
@@ -71,6 +76,7 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
 
       <div className="mt-4 flex justify-end gap-3">
         <button
+          type="button"
           onClick={() => {
             setIsEditing(false);
             setName("");
@@ -81,7 +87,7 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
       py-2
       font-medium
       transition-colors
-      hover:bg-gray-100
+      hover:bg-[var(--surface-soft)]
     "
           style={{ color: "var(--text-light)" }}
         >
@@ -89,15 +95,19 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
         </button>
 
         <button
-          onClick={() => {
+          onClick={async () => {
             if (!name.trim()) return;
 
-            onAdd(name.trim());
-
-            setName("");
-            setIsEditing(false);
+            try {
+              await onAdd(name.trim());
+              setName("");
+              setIsEditing(false);
+            } catch {
+              // The parent displays the actionable error toast.
+            }
           }}
-          disabled={!name.trim()}
+          type="button"
+          disabled={!name.trim() || isAdding}
           className={`
       rounded-xl
       px-5
@@ -106,7 +116,7 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
       text-white
       transition-all
       ${
-        !name.trim()
+        !name.trim() || isAdding
           ? "cursor-not-allowed opacity-50"
           : "hover:-translate-y-0.5 hover:brightness-105 active:scale-95"
       }
@@ -115,7 +125,7 @@ function AddProjectCard({ onAdd }: AddProjectCardProps) {
             background: "var(--button-gradient)",
           }}
         >
-          Add
+          {isAdding ? "Adding..." : "Add"}
         </button>
       </div>
     </div>

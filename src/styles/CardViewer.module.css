@@ -14,6 +14,13 @@
 
   user-select: none;
   touch-action: pan-y;
+
+  border-radius: 36px;
+  outline: none;
+}
+
+.scene:focus-visible {
+  box-shadow: 0 0 0 4px var(--primary-light), 0 0 0 6px var(--primary);
 }
 
 /* ==========================================

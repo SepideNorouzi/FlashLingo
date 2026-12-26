@@ -1,27 +1,23 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { projectService } from "../../services/Project";
-import type { Project } from "../../types/project";
 
 const PROJECTS_KEY = ["projects"];
 
 export const adminProjectRepo = {
-  async getAll() {
-    return await projectService.getAll();
-  },
-
-  useProjects(): Project[] {
-    const { data = [] } = useQuery({
+  useProjects(enabled = true) {
+    const query = useQuery({
       queryKey: PROJECTS_KEY,
       queryFn: projectService.getAll,
-      staleTime: 0, // ← always refetch on mount
+      enabled,
     });
 
-    return data;
-  },
-
-  async getById(id: string) {
-    return await projectService.getById(id);
+    return {
+      data: query.data ?? [],
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+    };
   },
 
   useCreateProject() {

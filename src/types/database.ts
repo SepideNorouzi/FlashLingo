@@ -16,8 +16,6 @@ export interface FlashCardRow {
 
   project_id: string;
 
-  user_id: string;
-
   learned: boolean;
 
   mistake: boolean;

@@ -8,50 +8,67 @@ export default function AuthProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { setUser, setSession, clear, setInitialized } = useAuthStore();
-  const { setMode } = useModeStore();
-
   useEffect(() => {
+    const authStore = useAuthStore.getState();
+    const modeStore = useModeStore.getState();
+
     if (!hasSupabase) {
-      clear();
-      setMode("demo");
-      setInitialized(true);
+      authStore.clear();
+      modeStore.setMode("demo");
+      authStore.setInitialized(true);
       return;
     }
 
+    let active = true;
+
     async function initialize() {
-      const {
-        data: { session },
-      } = await supabase!.auth.getSession();
+      try {
+        const {
+          data: { session },
+          error,
+        } = await supabase!.auth.getSession();
 
-      if (session) {
-        setUser(session.user);
-        setSession(session);
-        setMode("admin");
-      } else {
-        clear();
-        setMode("demo");
+        if (!active) return;
+        if (error) throw error;
+
+        if (session) {
+          authStore.setUser(session.user);
+          authStore.setSession(session);
+          modeStore.setMode("admin");
+        } else {
+          authStore.clear();
+          modeStore.setMode("demo");
+        }
+      } catch (error) {
+        if (!active) return;
+        console.error("Unable to restore the authentication session", error);
+        authStore.clear();
+        modeStore.setMode("demo");
+      } finally {
+        if (active) authStore.setInitialized(true);
       }
-
-      setInitialized(true);
     }
 
-    initialize();
+    void initialize();
 
     const {
       data: { subscription },
     } = supabase!.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
       if (session) {
-        setUser(session.user);
-        setSession(session);
-        setMode("admin");
+        authStore.setUser(session.user);
+        authStore.setSession(session);
+        modeStore.setMode("admin");
       } else {
-        clear();
-        setMode("demo");
+        authStore.clear();
+        modeStore.setMode("demo");
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   return children;

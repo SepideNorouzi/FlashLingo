@@ -31,17 +31,19 @@ function CardFront({ card, projectName }: CardFrontProps) {
       {/* Middle */}
       <div className="relative z-10 text-center">
         <h1
-          className="text-5xl font-bold tracking-tight md:text-6xl"
+          className="max-w-full break-words text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl"
           style={{ color: "var(--text)" }}
         >
           {card.word}
         </h1>
-        <p
-          className="mt-4 text-lg italic md:text-xl"
-          style={{ color: "var(--text-light)" }}
-        >
-          /{card.pronunciation}/
-        </p>
+        {card.pronunciation && (
+          <p
+            className="mt-4 text-lg italic md:text-xl"
+            style={{ color: "var(--text-light)" }}
+          >
+            /{card.pronunciation}/
+          </p>
+        )}
       </div>
 
       {/* Bottom */}
@@ -49,8 +51,9 @@ function CardFront({ card, projectName }: CardFrontProps) {
         <div
           className="rounded-full px-6 py-3"
           style={{
-            background: "rgba(255,255,255,.8)",
+            background: "var(--glass-surface)",
             backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
           }}
         >
           <p className="text-sm" style={{ color: "var(--text-light)" }}>
@@ -60,7 +63,7 @@ function CardFront({ card, projectName }: CardFrontProps) {
         <div
           className="rounded-full px-4 py-2 text-xs font-semibold"
           style={{
-            background: "rgba(255,255,255,.8)",
+            background: "var(--glass-surface)",
             color: "var(--primary)",
           }}
         >

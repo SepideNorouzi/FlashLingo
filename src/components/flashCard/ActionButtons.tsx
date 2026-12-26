@@ -2,6 +2,7 @@ interface ActionButtonsProps {
   isFlipped: boolean;
   onCorrect: () => void;
   onWrong: () => void;
+  disabled?: boolean;
 }
 
 interface ButtonConfig {
@@ -12,11 +13,15 @@ interface ButtonConfig {
     bg: string;
     border: string;
     text: string;
-    hoverBg: string;
   };
 }
 
-function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
+function ActionButtons({
+  isFlipped,
+  onCorrect,
+  onWrong,
+  disabled = false,
+}: ActionButtonsProps) {
   const buttons: ButtonConfig[] = [
     {
       label: "I was wrong",
@@ -26,7 +31,6 @@ function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
         bg: "rgba(255, 100, 100, 0.08)",
         border: "rgba(255, 100, 100, 0.25)",
         text: "#e05555",
-        hoverBg: "rgba(255, 100, 100, 0.15)",
       },
     },
     {
@@ -37,7 +41,6 @@ function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
         bg: "rgba(80, 200, 120, 0.08)",
         border: "rgba(80, 200, 120, 0.25)",
         text: "#3a9e60",
-        hoverBg: "rgba(80, 200, 120, 0.15)",
       },
     },
   ];
@@ -57,11 +60,14 @@ function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
         pointerEvents: isFlipped ? "auto" : "none",
         transform: isFlipped ? "translateY(0)" : "translateY(8px)",
       }}
+      aria-hidden={!isFlipped}
     >
       {buttons.map(({ label, emoji, onClick, colors }) => (
         <button
+          type="button"
           key={label}
           onClick={onClick}
+          disabled={disabled || !isFlipped}
           className="
             group
             flex
@@ -69,7 +75,8 @@ function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
             gap-2
             rounded-full
             border
-            px-6
+            px-4
+            sm:px-6
             py-3
             text-sm
             font-semibold
@@ -78,17 +85,13 @@ function ActionButtons({ isFlipped, onCorrect, onWrong }: ActionButtonsProps) {
             hover:scale-105
             hover:shadow-md
             active:scale-95
+            disabled:cursor-wait
+            disabled:opacity-60
           "
           style={{
             background: colors.bg,
             borderColor: colors.border,
             color: colors.text,
-          }}
-          onMouseEnter={e => {
-            (e.currentTarget as HTMLButtonElement).style.background = colors.hoverBg;
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.background = colors.bg;
           }}
         >
           <span>{emoji}</span>

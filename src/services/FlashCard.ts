@@ -2,6 +2,7 @@ import { requireSupabase } from "../lib/supabase";
 import type { FlashCard } from "../types/flashcard";
 import type { FlashcardFilters } from "../types/cardFilter";
 import type { FlashCardRow } from "../types/database";
+import { shuffled } from "../lib/collections";
 
 function mapFlashCard(card: FlashCardRow): FlashCard {
   return {
@@ -40,27 +41,10 @@ export const flashcardService = {
     let cards = data.map(mapFlashCard);
 
     if (filters.random) {
-      cards = [...cards].sort(() => Math.random() - 0.5);
+      cards = shuffled(cards);
     }
 
     return cards;
-  },
-
-  async getById(id: string) {
-    const db = requireSupabase();
-
-    const { data, error } = await db
-      .from("flashcards")
-      .select("*")
-      .eq("id", id)
-      // ↑ no user_id filter — RLS ensures you can only fetch your own
-      .single();
-
-    if (error || !data) {
-      throw error ?? new Error("Flashcard not found.");
-    }
-
-    return mapFlashCard(data);
   },
 
   async create(card: Omit<FlashCard, "id" | "createdAt">) {
@@ -114,14 +98,4 @@ export const flashcardService = {
     return mapFlashCard(data);
   },
 
-  async delete(id: string) {
-    const db = requireSupabase();
-
-    const { error } = await db.from("flashcards").delete().eq("id", id);
-    // ↑ no user_id filter — RLS handles it
-
-    if (error) {
-      throw error;
-    }
-  },
 };
